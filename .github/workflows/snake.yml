@@ -1,4 +1,4 @@
-name: generate animation
+name: daily-snake-contribution-grid
 on:
   schedule:
     - cron: "0 */12 * * *"

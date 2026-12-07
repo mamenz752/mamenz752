@@ -1,0 +1,33 @@
+name: weekly-master-inbox-triage
+
+on:
+  schedule:
+    - cron: '0 0 * * 6'
+  workflow_dispatch:
+
+concurrency:
+  group: master-inbox-triage
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  triage-inbox:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Workflow Repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install OpenCode CLI
+        run: npm install --global @opencode/cli@2.4.5
+
+      - name: Run Inbox Triage
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          GH_TOKEN: ${{ secrets.PROJECT_PAT }}
+          MASTER_PROJECT_ID: ${{ vars.MASTER_PROJECT_ID }}
+          OPENCODE_MODEL: ${{ vars.OPENCODE_MODEL }}
+        run: bash ./scripts/master-inbox-triage/get-inbox-items.sh
